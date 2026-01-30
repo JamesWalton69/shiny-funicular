@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prahar Clock</title>
+    <style>
+        body {
+            background: black;
+            color: white;
+            font-family: monospace;
+            text-align: center;
+            padding-top: 20%;
+        }
+        .prahar { font-size: 48px; }
+        .time { font-size: 24px; opacity: 0.7; }
+        .left { font-size: 20px; opacity: 0.6; margin-top: 10px; }
+        .clock {
+    position: relative;
+    width: 70vmin;
+    height: 70vmin;
+    margin: 5vh auto;
+}
+.prahar, .time, .left {
+    text-align: center;
+    margin-top: 10px;
+}
+
+
+
+#wheelImg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#shadow {
+    position: absolute;
+    width: 0.8vmin;
+    height: 28vmin;
+    background: red;
+    top: 50%;
+    left: 50%;
+    transform-origin: bottom center;
+    transform: translate(-50%, -100%) rotate(0deg);
+    border-radius: 2px;
+}
+#sky {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: -2;
+}
+
+#sun {
+    position: absolute;
+    width: 20vmin;
+    height: 20vmin;
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+    </style>
+</head>
+<body>
+    <div id="sky">
+    <img src="sun.png" id="sun">
+</div>
+
+<div class="clock">
+    <img src="wheel.png" id="wheelImg">
+    <div id="shadow"></div>
+</div>
+<div class="prahar" id="prahar"></div>
+<div class="time" id="time"></div>
+<div class="left" id="left"></div>
+
+<script>
+const labels = [
+    "Sunrise Prahar",
+    "Morning Prahar",
+    "Midday Prahar",
+    "Late Afternoon Prahar",
+    "Evening Prahar",
+    "Night Prahar",
+    "Deep Night Prahar",
+    "Brahma Prahar"
+];
+
+function getPrahar(now) {
+    const totalMinutes = now.getHours() * 60 + now.getMinutes();
+    
+    // shift so 6:00 AM becomes 0
+    let shifted = totalMinutes - 360;
+    if (shifted < 0) shifted += 1440;
+
+    const praharIndex = Math.floor(shifted / 180);
+    const minutesIntoPrahar = shifted % 180;
+    const minutesLeft = 180 - minutesIntoPrahar;
+
+    return { praharIndex, minutesLeft };
+}
+
+function updatePraharClock() {
+    const now = new Date();
+    const { praharIndex, minutesLeft } = getPrahar(now);
+
+    document.getElementById("prahar").innerText =
+        `Prahar ${praharIndex + 1} — ${labels[praharIndex]}`;
+
+    document.getElementById("time").innerText =
+        now.toLocaleTimeString();
+
+    const hrs = Math.floor(minutesLeft / 60);
+    const mins = minutesLeft % 60;
+
+    document.getElementById("left").innerText =
+        `Time left in this Prahar: ${hrs}h ${mins}m`;
+    
+    const colors = [
+    "#FFB347",
+    "#87CEEB",
+    "#FFF3B0",
+    "#FFD580",
+    "#6A5ACD",
+    "#0B3D91",
+    "#050505",
+    "#191970"
+    ];
+
+    document.body.style.background = colors[praharIndex];
+    const lightBackgrounds = [0,1,2,3]; // first 4 are bright
+    document.body.style.color = lightBackgrounds.includes(praharIndex)
+        ? "black"
+        : "white";
+
+    // Sundial shadow rotation
+const hours = now.getHours() % 12;
+const minutes = now.getMinutes();
+const seconds = now.getSeconds();
+
+const degrees =
+    (hours * 30) +
+    (minutes * 0.5) +
+    (seconds * (0.5 / 60));
+
+const shadow = document.getElementById("shadow");
+shadow.style.transform =
+    `translate(-50%, -100%) rotate(${degrees}deg)`;
+
+// Sun orbit (24-hour cycle)
+const totalSeconds =
+    now.getHours() * 3600 +
+    now.getMinutes() * 60 +
+    now.getSeconds();
+
+const dayProgress = totalSeconds / 86400; // 24h
+
+// Circular path
+const radius = window.innerWidth * 0.35;
+const centerX = window.innerWidth / 2;
+const centerY = window.innerHeight / 2;
+
+const angle = (dayProgress * 360) - 90; // start from left horizon
+const rad = angle * Math.PI / 180;
+
+const x = centerX + radius * Math.cos(rad);
+const y = centerY + radius * Math.sin(rad);
+
+const sun = document.getElementById("sun");
+sun.style.left = `${x}px`;
+sun.style.top = `${y}px`;
+
+
+}
+
+setInterval(updatePraharClock, 1000);
+updatePraharClock();
+</script>
+
+</body>
+</html>
